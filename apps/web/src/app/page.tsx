@@ -18,6 +18,7 @@ import {
 import { generateEmbedding, askMyBrain, describeImage } from "@/lib/ai";
 import { searchCurrentNotes } from "@/lib/search";
 import { saveTextDraft } from "@/lib/draft";
+import { createAIStatusCoordinator, type AIStatus } from "@/lib/ai-status";
 import SettingsModal from "@/components/SettingsModal";
 
 type ViewMode = "timeline" | "clusters" | "ask" | "search";
@@ -55,7 +56,7 @@ export default function Home() {
   const clusters = useMemo(() => groupsForNotes(notes), [notes]);
   const [inputValue, setInputValue] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
-  const [aiStatus, setAiStatus] = useState<"checking" | "online" | "offline">("checking");
+  const [aiStatus, setAiStatus] = useState<AIStatus>("checking");
   const [settings, setSettings] = useState<Settings | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>("timeline");
@@ -69,6 +70,7 @@ export default function Home() {
     [searchQuery, notes],
   );
   const draftRevision = useRef(0);
+  const aiStatusCoordinatorRef = useRef<ReturnType<typeof createAIStatusCoordinator<Settings>> | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);

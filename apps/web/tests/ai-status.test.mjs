@@ -55,3 +55,16 @@ test("preserves ordinary single-check online and offline outcomes", async () => 
 
   assert.deepEqual(statuses, ["online", "offline"]);
 });
+
+test("ignores in-flight response after invalidate() cleanup", async () => {
+  const pending = deferred();
+  const statuses = [];
+  const coordinator = createAIStatusCoordinator(() => pending.promise, (s) => statuses.push(s));
+
+  const p = coordinator.refresh({ aiProvider: "ollama" });
+  coordinator.invalidate();
+  pending.resolve(true);
+  await p;
+
+  assert.deepEqual(statuses, []);
+});
