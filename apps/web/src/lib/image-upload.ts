@@ -1,12 +1,9 @@
 import type { Settings } from "./settings";
 
-export interface ImageFileReader {
-  result: string | ArrayBuffer | null;
-  onload: (() => void | Promise<void>) | null;
-  onerror: (() => void) | null;
-  onabort: (() => void) | null;
-  readAsDataURL(file: Blob): void;
-}
+export type ImageFileReader = Pick<
+  FileReader,
+  "result" | "onload" | "onerror" | "onabort" | "readAsDataURL"
+>;
 
 export type ImageUploadErrorKind = "read_error" | "read_aborted" | "save_error";
 
